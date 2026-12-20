@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鯨歌聲音實驗室</title>
+<meta name="claude:search" content="一個介紹座頭鯨鯨歌的互動教學網頁，適合高中生。可以點按六種合成的鯨聲單元、即時看到捲動的聲譜圖，並一步步播放單元、樂句、主題到整首歌的曲式結構，還有押韻與歌曲演變的示範。深海藍色調，也能載入真實鯨歌錄音來觀察聲譜圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#05182b;--deep:#030f1c;--band:#0a2440;--ink:#eaf4ff;--mute:#a6c2db;--line:#1e4466;--teal:#3cc8d3;--coral:#ff8b61;--sun:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;font-weight:900}
+h2{font-size:clamp(26px,4vw,40px)}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--teal)}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0f3050;padding:8px 16px;cursor:pointer;font-weight:700}
+button:hover{background:#15406a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.play::before{content:"▶ ";color:var(--teal)}
+.stopb::before{content:"■ ";color:var(--coral)}
+.lead{font-size:clamp(17px,2vw,19px);color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(120% 90% at 80% 0%,#0e3a63 0%,var(--bg) 60%);padding-bottom:28px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end}
+.top h1{font-size:clamp(34px,6vw,56px);line-height:1.05}
+.whale{width:100%;height:auto}
+@media(max-width:640px){.top{grid-template-columns:1fr}.whale{max-width:240px}}
+.lab{margin-top:22px;background:var(--deep);border:1px solid var(--line);border-radius:18px;padding:14px}
+.specbox{position:relative;height:clamp(220px,34vw,340px);border-radius:12px;overflow:hidden;background:#030f1c}
+#spec{width:100%;height:100%;display:block}
+.axis{position:absolute;inset:0;pointer-events:none}
+.axis span{position:absolute;left:8px;transform:translateY(-50%);font-size:13px;color:#cfe6ff;background:#030f1cb0;padding:0 5px;border-radius:4px}
+.axis span::after{content:"";position:absolute;left:100%;top:50%;width:14px;border-top:1px dashed #cfe6ff60}
+.hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+.ylab{position:absolute;right:10px;top:8px;font-size:13px;color:var(--mute)}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.unit{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-left:6px solid var(--c);gap:2px}
+.unit b{font-size:17px}.unit small{font-weight:400;color:var(--mute);font-size:13.5px;line-height:1.4}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.ctrl label{display:flex;gap:8px;align-items:center}
+select{min-height:44px;background:#0f3050;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
+#now{font-weight:700;color:var(--sun);min-height:1.7em}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>鯨歌：海洋裡的作曲家</h1>
+    <p class="lead">座頭鯨會發出很多種聲音，但只有雄鯨在繁殖季唱的「鯨歌」有完整的曲式：小聲音組成樂句，樂句重複成主題，主題依固定順序排成一首歌。先按下面的按鈕聽聽看，再一路往下探索。</p>
+   </div>
+   <svg class="whale" viewBox="0 0 300 170" role="img" aria-label="座頭鯨插圖">
+    <defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b7fae"/><stop offset="1" stop-color="#1b3d63"/></linearGradient></defs>
+    <path d="M30 128c10-4 24-2 30 4" stroke="#3cc8d3" stroke-width="3" fill="none" opacity=".5"/>
+    <path d="M18 112c18-10 42-8 54 6M8 96c26-16 62-14 80 8" stroke="#3cc8d3" stroke-width="3" fill="none" opacity=".35"/>
+    <path d="M78 92c18-30 70-46 120-38 30 5 52 18 66 30l24-22c4-4 10-1 8 4l-10 22 14 12c4 3 1 9-4 8l-30-4c-18 20-56 36-104 36-44 0-80-14-86-34-2-6 0-10 2-14z" fill="url(#wb)"/>
+    <path d="M80 104c20 18 70 26 116 18 22-4 40-12 52-22-10 22-48 42-102 42-38 0-62-14-66-38z" fill="#cfe3f2" opacity=".85"/>
+    <path d="M84 110l2 10M96 116l2 11M110 120l1 12M126 123l1 12M142 124l0 12" stroke="#7d9fbd" stroke-width="2"/>
+    <path d="M140 118c-10 22-30 40-56 46-6 1-8-5-3-8 22-12 38-26 50-42z" fill="#2c5c8a"/>
+    <circle cx="104" cy="96" r="3.2" fill="#0a1d33"/>
+    <g fill="#9cc0de"><circle cx="90" cy="86" r="2.2"/><circle cx="100" cy="80" r="2.2"/><circle cx="112" cy="75" r="2.2"/><circle cx="96" cy="90" r="1.8"/></g>
+   </svg>
+  </div>
+
+  <div class="lab" aria-label="聲音實驗室">
+   <div class="specbox">
+    <canvas id="spec" aria-label="即時聲譜圖：橫軸是時間，縱軸是頻率，越亮代表越大聲"></canvas>
+    <div class="axis" id="axis"></div>
+    <div class="ylab">頻率（赫茲）↑　時間 →</div>
+    <div class="hint" id="hint">按下任一個聲音按鈕，聲譜圖就會開始捲動：<br>越亮＝越大聲，越高＝音越高</div>
+   </div>
+   <div class="units" id="units"></div>
+   <div class="ctrl">
+    <label for="spd">播放速度
+     <select id="spd">
+      <option value="0.5">0.5 倍（放慢）</option>
+      <option value="1" selected>1 倍（原速）</option>
+      <option value="2">2 倍</option>
+      <option value="4">4 倍（像鳥叫）</option>
+     </select>
+    </label>
+    <label for="rev"><input type="checkbox" id="rev" checked> 海洋回音</label>
+    <button class="stopb" id="stopAll" type="button">全部停止</button>
+    <span id="now" aria-live="polite"></span>
+   </div>
+   <p class="small" style="margin:10px 0 0">本頁的鯨聲是瀏覽器即時合成的模擬音，用來示範聲音類型與曲式，不是真實錄音。真正的鯨歌可以到頁面最下方載入。</p>
+  </div>
+ </div>
+</header>
+
+<style>
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vs div{background:var(--band);border-radius:16px;padding:20px;border-top:6px solid var(--teal)}
+.vs div+div{border-top-color:var(--coral)}
+.vs ul{margin:0;padding-left:1.2em}.vs li{margin:.3em 0}
+@media(max-width:640px){.vs{grid-template-columns:1fr}}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>鯨歌不等於「所有鯨魚叫聲」</h2>
+  <p>科學家把座頭鯨的聲音大致分成「歌」和「非歌叫聲」兩類。上面的咕嚕聲、尖鳴聲是<strong>音色類型</strong>，它們可以單獨出現在社交場合，也可以被編進鯨歌裡當作一個「單元」。</p>
+  <div class="vs">
+   <div><h3>鯨歌</h3><ul><li>主要由成年雄鯨唱</li><li>集中在冬季繁殖季</li><li>有層層組合的曲式，順序固定、可循環</li><li>一首約 10～20 分鐘，可連唱數小時</li><li>同族群唱同一首，而且會一起「改歌」</li></ul></div>
+   <div><h3>其他叫聲（社交聲、覓食聲等）</h3><ul><li>雄鯨、雌鯨、幼鯨都會發出</li><li>全年都有，看情境而定</li><li>通常是幾秒的短聲，零散出現</li><li>沒有固定曲式</li><li>有些類型可維持很多年不變</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.s2{background:var(--band)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.steps button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:14px;background:#0f3050;position:relative}
+.steps button b{font-size:20px}
+.steps button small{font-weight:400;color:var(--mute);font-size:14px}
+.steps button:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);color:var(--teal);font-size:20px;z-index:1}
+@media(max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps button::after{display:none}}
+.tl{display:grid;gap:10px}
+.th{border-radius:14px;padding:10px 12px;background:#06192d;border-left:8px solid var(--c)}
+.th>b{display:block;font-size:15px;margin-bottom:6px}
+.phs{display:flex;flex-wrap:wrap;gap:8px}
+.ph{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border:1px dashed #3a6489;border-radius:10px}
+.chip{font-size:13.5px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c);transition:transform .1s}
+.chip.on{background:var(--c);color:#031021;transform:scale(1.12);font-weight:700}
+.keyrow{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+</style>
+<section class="band s2">
+ <div class="wrap">
+  <h2>一首鯨歌是怎麼組成的</h2>
+  <p>鯨歌有四個層次，很像人類音樂的「動機 → 樂句 → 樂段 → 樂曲」。按下每一層的按鈕，下方時間軸會跟著亮起，看看每個聲音落在哪裡。注意同一個樂句每次重複時都有一點點不同，就像「主題與變奏」。</p>
+  <div class="steps">
+   <button type="button" data-lv="unit"><b>單元</b><small>一個聲音，像一個音</small></button>
+   <button type="button" data-lv="phrase"><b>樂句</b><small>幾個單元組成，約 10～20 秒</small></button>
+   <button type="button" data-lv="theme"><b>主題</b><small>同一樂句重複多次</small></button>
+   <button type="button" data-lv="song"><b>整首歌</b><small>主題依固定順序排列</small></button>
+  </div>
+  <div class="tl" id="tl"></div>
+  <p class="small" style="margin-top:12px">示意用的簡化版本：真實鯨歌的主題通常更多，每個樂句也會重複更多次。</p>
+ </div>
+</section>
+
+<style>
+.rh{display:grid;gap:12px}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--band);border-radius:14px;padding:12px}
+.rrow .phs{gap:6px}
+.chip.end{outline:2px solid var(--sun);outline-offset:2px}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>鯨歌也會「押韻」</h2>
+  <p>研究者發現，在比較複雜的鯨歌裡，不同樂句常常用相同的聲音收尾，很像詩歌的韻腳。有一種假說認為，這可以幫助鯨魚記住很長的歌，就像我們用押韻來背詩一樣。比比看下面三個樂句：哪兩句「押韻」？</p>
+  <div class="rh" id="rh"></div>
+ </div>
+</section>
+
+<style>
+.s4{background:var(--band)}
+.evo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.evo{grid-template-columns:1fr}}
+input[type=range]{width:100%;height:44px;accent-color:var(--coral)}
+.yrs{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.blocks{display:flex;gap:8px;margin:14px 0}
+.blk{flex:1;text-align:center;font-weight:900;font-size:22px;padding:18px 6px;border-radius:12px;background:var(--c);color:#031021}
+.blk.new{outline:3px solid #fff;outline-offset:-3px}
+#evoTxt{font-size:18px;font-weight:700;min-height:3.4em}
+</style>
+<section class="band s4">
+ <div class="wrap">
+  <h2>會流行、也會過時的歌</h2>
+  <div class="evo">
+   <div>
+    <p>同一個族群的雄鯨會唱同一首歌，而且這首歌會一年年改變，所有個體一起跟著改。1990 年代末，科學家觀察到澳洲東岸的座頭鯨在大約兩年內，全部改唱從西岸傳來的新歌，被稱為一場「歌曲革命」。後來的研究也發現，新歌會從澳洲一路往東傳遍南太平洋。</p>
+    <p>拖動滑桿，看看一首歌怎麼一點一點變化，最後整首被換掉。</p>
+   </div>
+   <div>
+    <label for="season" class="small">選擇年份</label>
+    <input type="range" id="season" min="1" max="4" step="1" value="1">
+    <div class="yrs"><span>第 1 年</span><span>第 2 年</span><span>第 3 年</span><span>歌曲革命</span></div>
+    <div class="blocks" id="blocks"></div>
+    <div id="evoTxt"></div>
+    <button class="play" id="evoPlay" type="button">播放這一年的歌</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.hyp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.hyp div{background:var(--band);border-radius:14px;padding:16px}
+.hyp p{margin:0;color:var(--mute);font-size:15.5px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;margin-bottom:6px;font-weight:700}
+.t1{background:#ff8b6133;color:var(--coral)}.t2{background:#3cc8d333;color:var(--teal)}.t3{background:#ffd16633;color:var(--sun)}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>鯨歌是求偶歌嗎？還不確定</h2>
+  <p>鯨歌幾乎都是雄鯨在繁殖季唱的，所以很可能和繁殖有關。不過野外觀察發現，游向唱歌雄鯨的往往是<strong>其他雄鯨</strong>，很少是雌鯨；也還沒有直接證據顯示雌鯨會依照歌唱得好不好來選擇配偶。科學家目前有幾種假說：</p>
+  <div class="hyp">
+   <div><span class="tag t1">假說一</span><h3>吸引雌鯨</h3><p>傳統的「求偶歌」說法，但野外觀察的支持比較薄弱。</p></div>
+   <div><span class="tag t2">假說二</span><h3>雄鯨之間的展示</h3><p>用歌聲宣示自己的存在和實力，或在雄鯨之間建立某種關係。</p></div>
+   <div><span class="tag t3">假說三</span><h3>兩者都有</h3><p>同一首歌同時對雌鯨和雄鯨傳遞訊息，就像有些鳥的鳴唱。</p></div>
+   <div><span class="tag t2">假說四</span><h3>類似聲納</h3><p>利用歌聲的回音探測周圍其他鯨魚的位置，爭議較大。</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.s6{background:var(--deep)}
+.real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.real{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;background:#071d33}
+input[type=file]{font-size:16px;max-width:100%;margin:6px 0 12px}
+audio{width:100%;margin-top:6px}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.links li{background:var(--band);border-radius:12px;padding:12px 14px}
+.links span{display:block;font-size:14px;color:var(--mute)}
+</style>
+<section class="band s6">
+ <div class="wrap">
+  <h2>換你聽真正的鯨歌</h2>
+  <div class="real">
+   <div class="drop">
+    <h3>載入一段錄音（MP3 或 WAV）</h3>
+    <p class="small">從右邊的網站下載鯨歌錄音後選擇檔案，就可以在最上方的聲譜圖看到它，也能用「播放速度」加快或放慢。真實鯨歌的頻率大約落在 80～4,000 赫茲。</p>
+    <label for="file" class="small">選擇音檔</label><br>
+    <input type="file" id="file" accept="audio/*">
+    <audio id="aud" controls></audio>
+    <p class="small" style="margin-top:10px">試試看：把真實錄音加速到 4 倍，你能聽出重複的樂句嗎？把聲譜圖上的形狀和本頁的六種單元比一比。</p>
+   </div>
+   <ul class="links">
+    <li><a href="https://sanctuaries.noaa.gov/news/sep22/mysteries-of-humpback-whale-song.html">Unraveling Mysteries of Humpback Whale Song</a><span>NOAA 海洋保護區：可線上聆聽鯨歌，並附聲譜圖說明</span></li>
+    <li><a href="https://home.nps.gov/glba/learn/nature/soundclips.htm">Sounds Recorded in Glacier Bay</a><span>美國國家公園署：阿拉斯加冰河灣的鯨聲，提供 MP3 下載</span></li>
+    <li><a href="https://freesound.org/people/MBARI_MARS/sounds/448984">MBARI MARS hydrophone recording</a><span>加州外海深海觀測站錄到的鯨歌（Freesound，需登入下載）</span></li>
+    <li><a href="https://medium.com/@alexanderchen/pattern-radio-whale-songs-242c692fff60">Pattern Radio: Whale Songs</a><span>Google 與 NOAA 合作，可瀏覽數千小時夏威夷鯨歌的網站介紹</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<style>
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;counter-reset:q;margin-top:16px}
+.qs p{margin:0;background:var(--band);border-radius:14px;padding:16px 16px 16px 52px;position:relative;max-width:none}
+.qs p::before{counter-increment:q;content:counter(q);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#031021;font-weight:900;display:grid;place-items:center}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>課堂討論</h2>
+  <div class="qs">
+   <p>座頭鯨的歌沒有固定音階，大量使用滑音。這樣還算「音樂」嗎？你對音樂的定義是什麼？</p>
+   <p>鯨歌和你喜歡的流行歌，在「重複」與「變化」的手法上有哪些相同、哪些不同？</p>
+   <p>如果你是科學家，要做什麼觀察或實驗，才能證明鯨歌是唱給雌鯨聽的？</p>
+   <p>新歌在鯨群中傳播，和流行歌在人類社會中流行，有什麼相似之處？</p>
+   <p>船隻噪音的頻率和鯨歌重疊時，可能對鯨魚造成什麼影響？</p>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap">本頁聲音為瀏覽器合成的教學示意，聲音單元、樂句長度與歌曲演變都經過簡化。內容依據 NOAA、美國國家公園署及鯨歌研究文獻整理。</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const UN={
+ moan:{n:'長鳴',d:'低沉、持續的長音',c:'#6aa7ff'},
+ up:{n:'上滑音',d:'由低往高滑上去',c:'#3cc8d3'},
+ down:{n:'下滑音',d:'由高往低滑下來',c:'#b49cff'},
+ grunt:{n:'咕嚕聲',d:'短促、粗糙的低音',c:'#ff8b61'},
+ eee:{n:'尖鳴聲',d:'高而尖的「咿——」',c:'#ffd166'},
+ pulse:{n:'脈衝聲',d:'一串低沉的「咚咚」',c:'#f27fb2'}
+};
+const TH={
+ A:{n:'主題 A',c:'#6aa7ff',ph:['moan','up'],ks:[1,1.06,.95]},
+ B:{n:'主題 B',c:'#ff8b61',ph:['grunt','grunt','eee'],ks:[1,.97,1.05]},
+ C:{n:'主題 C',c:'#b49cff',ph:['down','up','down'],ks:[1,.94,1.03]},
+ B2:{n:'主題 B′',c:'#ff8b61',ph:['grunt','up','eee'],ks:[1,1.04,.98]},
+ A2:{n:'主題 A′',c:'#6aa7ff',ph:['moan','pulse','up'],ks:[1,.96,1.04]},
+ D:{n:'主題 D',c:'#f27fb2',ph:['pulse','moan','pulse'],ks:[1,1.05,.97]},
+ E:{n:'主題 E',c:'#ffd166',ph:['eee','down','grunt'],ks:[1,.95,1.03]}
+};
+const SONG=['A','B','C'];
+const SEASONS=[
+ {s:['A','B','C'],t:'第 1 年：所有雄鯨唱同一首歌，由主題 A、B、C 組成。',nw:[]},
+ {s:['A','B2','C'],t:'第 2 年：主題 B 的中間換成上滑音，大家一起改唱新版本。',nw:[1]},
+ {s:['A2','B2','C'],t:'第 3 年：主題 A 也加入了脈衝聲，歌慢慢「演化」。',nw:[0]},
+ {s:['D','E'],t:'歌曲革命：外來族群的新歌傳入，原本的主題全部被取代。',nw:[0,1]}
+];
+
+let ctx,master,wet,an,bus,timers=[],speed=1,msrc;
+const aud=$('#aud');
+
+function impulse(sec){const r=ctx.sampleRate,n=Math.floor(r*sec),b=ctx.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b}
+function init(){
+ if(ctx){if(ctx.state==='suspended')ctx.resume();return}
+ ctx=new (window.AudioContext||window.webkitAudioContext)();
+ master=ctx.createGain();master.gain.value=.8;
+ an=ctx.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.25;
+ const conv=ctx.createConvolver();conv.buffer=impulse(3.2);
+ wet=ctx.createGain();wet.gain.value=$('#rev').checked?.5:0;
+ master.connect(an);master.connect(conv);conv.connect(wet);wet.connect(an);
+ an.connect(ctx.destination);
+ $('#hint').hidden=true;rows=null;
+ requestAnimationFrame(loop);
+}
+function stop(){
+ timers.forEach(clearTimeout);timers=[];
+ document.querySelectorAll('.chip.on').forEach(e=>e.classList.remove('on'));
+ $('#now').textContent='';
+ if(bus&&ctx){const b=bus;b.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>b.disconnect(),400);bus=null}
+}
+function newBus(){stop();if(!aud.paused)aud.pause();bus=ctx.createGain();bus.connect(master);return bus}
+
+function voice(t,d,f0,f1,o){
+ const osc=ctx.createOscillator();osc.type=o.type||'sawtooth';
+ osc.frequency.setValueAtTime(f0,t);osc.frequency.exponentialRampToValueAtTime(f1,t+d);
+ const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(o.lp||2000,20000);lp.Q.value=1;
+ const g=ctx.createGain(),pk=o.peak||.3,a=Math.min(o.a||.12,d/3);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.setValueAtTime(pk,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=o.vib;lg.gain.value=f0*(o.vd||.015);l.connect(lg);lg.connect(osc.frequency);l.start(t);l.stop(t+d)}
+ osc.connect(lp);lp.connect(g);
+ if(o.am){const m=ctx.createGain();m.gain.value=.5;const l=ctx.createOscillator(),lg=ctx.createGain();l.type='square';l.frequency.value=o.am;lg.gain.value=.5;l.connect(lg);lg.connect(m.gain);g.connect(m);m.connect(bus);l.start(t);l.stop(t+d)}
+ else g.connect(bus);
+ osc.start(t);osc.stop(t+d+.05);
+}
+const SYN={
+ moan:(t,k,s)=>{const d=2/s;voice(t,d,140*k*s,118*k*s,{lp:900*s,vib:4,vd:.02,peak:.38,a:.3});return d},
+ up:(t,k,s)=>{const d=1.3/s;voice(t,d,260*k*s,950*k*s,{lp:1900*s,peak:.32,a:.1});return d},
+ down:(t,k,s)=>{const d=1.4/s;voice(t,d,820*k*s,230*k*s,{lp:1900*s,peak:.3,a:.08});return d},
+ grunt:(t,k,s)=>{const d=.7/s;voice(t,d,95*k*s,80*k*s,{lp:700*s,am:16*s,peak:.5,a:.03});return d},
+ eee:(t,k,s)=>{const d=1/s;voice(t,d,1700*k*s,2300*k*s,{type:'square',lp:5000*s,vib:7,vd:.03,peak:.11,a:.08});return d},
+ pulse:(t,k,s)=>{for(let i=0;i<5;i++)voice(t+i*.22/s,.13/s,72*k*s,48*k*s,{type:'sine',lp:500*s,peak:.75,a:.01});return 1.1/s}
+};
+
+function playSeq(items){
+ init();newBus();
+ const now=ctx.currentTime;let t=now+.12;
+ items.forEach(it=>{
+  const d=SYN[it.u](t,it.k||1,speed);
+  const on=(t-now)*1000,off=on+d*1000;
+  const el=it.id?document.getElementById(it.id):null;
+  timers.push(setTimeout(()=>{if(el)el.classList.add('on');$('#now').textContent='正在播放：'+(it.lbl?it.lbl+'・':'')+UN[it.u].n},on));
+  timers.push(setTimeout(()=>{if(el)el.classList.remove('on')},off));
+  t+=d+(it.g||.25)/speed;
+ });
+ timers.push(setTimeout(()=>{$('#now').textContent=''},(t-now)*1000));
+}
+
+/* unit buttons */
+$('#units').innerHTML=Object.entries(UN).map(([k,u])=>`<button type="button" class="unit" data-u="${k}" style="--c:${u.c}"><b>${u.n}</b><small>${u.d}</small></button>`).join('');
+$('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)playSeq([{u:b.dataset.u}])});
+
+/* song timeline */
+function songItems(song,pref,maxTh,maxRep,maxU){
+ const out=[];
+ song.slice(0,maxTh).forEach((tk,ti)=>{const th=TH[tk];
+  th.ks.slice(0,maxRep).forEach((k,ri)=>{
+   th.ph.slice(0,maxU).forEach((u,ui)=>{
+    const last=ui===th.ph.length-1,lastRep=ri===th.ks.length-1;
+    out.push({u,k,id:pref?`${pref}-${ti}-${ri}-${ui}`:null,lbl:`${th.n} 第 ${ri+1} 次樂句`,g:last?(lastRep?1.6:.8):.25});
+   });
+  });
+ });
+ return out;
+}
+$('#tl').innerHTML=SONG.map((tk,ti)=>{const th=TH[tk];
+ return `<div class="th" style="--c:${th.c}"><b>${th.n}：同一樂句重複 ${th.ks.length} 次</b><div class="phs">${th.ks.map((k,ri)=>`<div class="ph" title="樂句">${th.ph.map((u,ui)=>`<span class="chip" id="c-${ti}-${ri}-${ui}" style="--c:${UN[u].c}">${UN[u].n}</span>`).join('')}</div>`).join('')}</div></div>`}).join('');
+document.querySelector('.steps').addEventListener('click',e=>{
+ const b=e.target.closest('[data-lv]');if(!b)return;
+ const lv=b.dataset.lv;
+ const it=lv==='unit'?songItems(SONG,'c',1,1,1):lv==='phrase'?songItems(SONG,'c',1,1,9):lv==='theme'?songItems(SONG,'c',1,9,9):songItems(SONG,'c',9,9,9);
+ playSeq(it);
+});
+
+/* rhyme */
+const RH=[
+ {n:'樂句甲',u:['up','moan','down','grunt']},
+ {n:'樂句乙',u:['eee','pulse','down','grunt']},
+ {n:'樂句丙',u:['eee','pulse','up','moan']}
+];
+$('#rh').innerHTML=RH.map((r,i)=>`<div class="rrow"><button type="button" class="play" data-r="${i}">${r.n}</button><div class="phs">${r.u.map((u,j)=>`<span class="chip${i<2&&j>1?' end':''}" id="r-${i}-${j}" style="--c:${UN[u].c}">${UN[u].n}</span>`).join('')}</div></div>`).join('')+
+ `<p class="small" style="margin:0">答案：甲和乙都用「下滑音＋咕嚕聲」收尾（黃框），就像押同一個韻；丙的結尾不同。</p>`;
+$('#rh').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const i=+b.dataset.r;
+ playSeq(RH[i].u.map((u,j)=>({u,id:`r-${i}-${j}`,lbl:RH[i].n})))});
+
+/* evolution */
+const sl=$('#season');
+function drawEvo(){const s=SEASONS[sl.value-1];
+ $('#blocks').innerHTML=s.s.map((tk,i)=>`<div class="blk${s.nw.includes(i)?' new':''}" style="--c:${TH[tk].c}">${TH[tk].n.replace('主題 ','')}</div>`).join('');
+ $('#evoTxt').textContent=s.t}
+sl.addEventListener('input',drawEvo);drawEvo();
+$('#evoPlay').addEventListener('click',()=>{const s=SEASONS[sl.value-1];
+ playSeq(s.s.flatMap(tk=>{const th=TH[tk];return th.ks.slice(0,2).flatMap((k,ri)=>th.ph.map((u,ui)=>({u,k,lbl:th.n,g:ui===th.ph.length-1?(ri===1?1.4:.7):.25})))}))});
+
+/* controls */
+$('#spd').addEventListener('change',e=>{speed=+e.target.value;aud.playbackRate=speed});
+$('#rev').addEventListener('change',e=>{if(wet)wet.gain.setTargetAtTime(e.target.checked?.5:0,ctx.currentTime,.05)});
+$('#stopAll').addEventListener('click',()=>{stop();aud.pause()});
+
+/* real recording */
+aud.preservesPitch=false;aud.mozPreservesPitch=false;aud.webkitPreservesPitch=false;
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+ init();stop();
+ if(!msrc){msrc=ctx.createMediaElementSource(aud);msrc.connect(an)}
+ aud.src=URL.createObjectURL(f);aud.playbackRate=speed;
+ aud.play().catch(()=>{});
+});
+aud.addEventListener('play',()=>{init();stop();aud.playbackRate=speed;if(!msrc){msrc=ctx.createMediaElementSource(aud);msrc.connect(an)}});
+
+/* spectrogram */
+const cv=$('#spec'),g2=cv.getContext('2d'),FMIN=40,FMAX=10000;
+let W=0,H=0,rows=null,data=null;
+const stops=[[0,3,15,28],[80,14,52,98],[150,60,196,211],[215,255,209,102],[255,255,255,255]];
+const CM=[];for(let v=0;v<256;v++){let i=0;while(stops[i+1][0]<v)i++;const a=stops[i],b=stops[i+1],p=(v-a[0])/(b[0]-a[0]);CM.push([0,1,2].map(j=>Math.round(a[j+1]+(b[j+1]-a[j+1])*p)))}
+function size(){const dpr=Math.min(window.devicePixelRatio||1,2);W=cv.width=Math.max(1,Math.round(cv.clientWidth*dpr));H=cv.height=Math.max(1,Math.round(cv.clientHeight*dpr));g2.fillStyle='rgb(3,15,28)';g2.fillRect(0,0,W,H);rows=null}
+const yOf=f=>(1-Math.log(f/FMIN)/Math.log(FMAX/FMIN))*100;
+$('#axis').innerHTML=[100,250,500,1000,2000,4000,8000].map(f=>`<span style="top:${yOf(f)}%">${f>=1000?f/1000+'k':f}</span>`).join('');
+const ro=new ResizeObserver(size);ro.observe(cv);
+function loop(){
+ requestAnimationFrame(loop);
+ if(!an||!W)return;
+ if(!data)data=new Uint8Array(an.frequencyBinCount);
+ if(!rows){rows=new Int32Array(H);const bw=ctx.sampleRate/an.fftSize;for(let y=0;y<H;y++){const f=FMIN*Math.pow(FMAX/FMIN,1-y/H);rows[y]=Math.min(data.length-1,Math.round(f/bw))}}
+ an.getByteFrequencyData(data);
+ const st=2;g2.drawImage(cv,-st,0);
+ const img=g2.createImageData(st,H),p=img.data;
+ for(let y=0;y<H;y++){const c=CM[data[rows[y]]];for(let x=0;x<st;x++){const o=(y*st+x)*4;p[o]=c[0];p[o+1]=c[1];p[o+2]=c[2];p[o+3]=255}}
+ g2.putImageData(img,W-st,0);
+}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
