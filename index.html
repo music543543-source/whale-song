@@ -94,7 +94,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
     </label>
     <label for="rev"><input type="checkbox" id="rev" checked> 海洋回音</label>
     <button class="stopb" id="stopAll" type="button">全部停止</button>
-    <span id="now" aria-live="polite"></span>
+    <span id="now" class="nowtxt" aria-live="polite"></span>
    </div>
    <p class="small" style="margin:10px 0 0">本頁的鯨聲是瀏覽器即時合成的模擬音，用來示範聲音類型與曲式，不是真實錄音。真正的鯨歌可以到頁面最下方載入。</p>
   </div>
@@ -146,6 +146,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
    <button type="button" data-lv="theme"><b>主題</b><small>同一樂句重複多次</small></button>
    <button type="button" data-lv="song"><b>整首歌</b><small>主題依固定順序排列</small></button>
   </div>
+  <p class="nowtxt" id="stNow" aria-live="polite"></p>
   <div class="tl" id="tl"></div>
   <p class="small" style="margin-top:12px">示意用的簡化版本：真實鯨歌的主題通常更多，每個樂句也會重複更多次。</p>
  </div>
@@ -171,10 +172,17 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 @media(max-width:760px){.evo{grid-template-columns:1fr}}
 input[type=range]{width:100%;height:44px;accent-color:var(--coral)}
 .yrs{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.blocks{display:flex;gap:8px;margin:14px 0}
-.blk{flex:1;text-align:center;font-weight:900;font-size:22px;padding:18px 6px;border-radius:12px;background:var(--c);color:#031021}
-.blk.new{outline:3px solid #fff;outline-offset:-3px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
+.blk{border-radius:12px;padding:10px;background:#06192d;border-top:8px solid var(--c);transition:box-shadow .15s,transform .15s}
+.blk>b{display:block;font-size:17px;margin-bottom:6px}
+.blk .phs{gap:4px}
+.blk.on{box-shadow:0 0 0 3px #fff;transform:translateY(-3px)}
+.chip.chg{outline:2px solid var(--sun);outline-offset:2px}
+.st{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px}
+.st-keep{background:#ffffff1f;color:var(--mute)}.st-chg{background:#ffd16633;color:var(--sun)}.st-new{background:#ff8b6133;color:var(--coral)}
 #evoTxt{font-size:18px;font-weight:700;min-height:3.4em}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.nowtxt{font-weight:700;color:var(--sun);min-height:1.7em;margin:10px 0 0}
 </style>
 <section class="band s4" id="evolution">
  <div class="wrap">
@@ -182,7 +190,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--coral)}
   <div class="evo">
    <div>
     <p>同一個族群的雄鯨會唱同一首歌，而且這首歌會一年年改變，所有個體一起跟著改。1990 年代末，科學家觀察到澳洲東岸的座頭鯨在大約兩年內，全部改唱從西岸傳來的新歌，被稱為一場「歌曲革命」。後來的研究也發現，新歌會從澳洲一路往東傳遍南太平洋。</p>
-    <p>拖動滑桿，看看一首歌怎麼一點一點變化，最後整首被換掉。</p>
+    <p>拖動滑桿，看看一首歌怎麼一點一點變化，最後整首被換掉。建議先按「只聽改變的部分」，對照上一年和今年的差別，再聽整首。</p>
    </div>
    <div>
     <label for="season" class="small">選擇年份</label>
@@ -190,7 +198,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--coral)}
     <div class="yrs"><span>第 1 年</span><span>第 2 年</span><span>第 3 年</span><span>歌曲革命</span></div>
     <div class="blocks" id="blocks"></div>
     <div id="evoTxt"></div>
-    <button class="play" id="evoPlay" type="button">播放這一年的歌</button>
+    <div class="btns"><button class="play" id="evoPlay" type="button">播放這一年的歌</button><button class="play" id="evoCmp" type="button">只聽改變的部分</button></div>
+    <p class="nowtxt" id="evoNow" aria-live="polite"></p>
+    <p class="small" style="margin:0">每按一次播放一遍，不會循環。每個主題只播一個樂句，播放中的主題會亮起；拖動滑桿會自動停止。黃框是改變的聲音。</p>
    </div>
   </div>
  </div>
@@ -297,11 +307,12 @@ const TH={
 };
 const SONG=['A','B','C'];
 const SEASONS=[
- {s:['A','B','C'],t:'第 1 年：所有雄鯨唱同一首歌，由主題 A、B、C 組成。',nw:[]},
- {s:['A','B2','C'],t:'第 2 年：主題 B 的中間換成上滑音，大家一起改唱新版本。',nw:[1]},
- {s:['A2','B2','C'],t:'第 3 年：主題 A 也加入了脈衝聲，歌慢慢「演化」。',nw:[0]},
- {s:['D','E'],t:'歌曲革命：外來族群的新歌傳入，原本的主題全部被取代。',nw:[0,1]}
+ {s:['A','B','C'],st:['','',''],t:'第 1 年：所有雄鯨唱同一首歌，由主題 A、B、C 組成。'},
+ {s:['A','B2','C'],st:['keep','chg','keep'],t:'第 2 年：主題 B 的中間換成上滑音，大家一起改唱新版本。'},
+ {s:['A2','B2','C'],st:['chg','keep','keep'],t:'第 3 年：主題 A 也加入了脈衝聲，歌慢慢「演化」。'},
+ {s:['D','E'],st:['new','new'],t:'歌曲革命：外來族群的新歌傳入，原本的主題 A、B、C 全部被取代。'}
 ];
+const STN={keep:'保留',chg:'改變',new:'取代'};
 
 let ctx,master,wet,an,bus,timers=[],speed=1,msrc;
 const aud=$('#aud');
@@ -321,8 +332,8 @@ function init(){
 }
 function stop(){
  timers.forEach(clearTimeout);timers=[];
- document.querySelectorAll('.chip.on').forEach(e=>e.classList.remove('on'));
- $('#now').textContent='';
+ document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+ document.querySelectorAll('.nowtxt').forEach(e=>e.textContent='');
  if(bus&&ctx){const b=bus;b.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>b.disconnect(),400);bus=null}
 }
 function newBus(){stop();if(!aud.paused)aud.pause();bus=ctx.createGain();bus.connect(master);return bus}
@@ -348,18 +359,19 @@ const SYN={
  pulse:(t,k,s)=>{for(let i=0;i<5;i++)voice(t+i*.22/s,.13/s,72*k*s,48*k*s,{type:'sine',lp:500*s,peak:.75,a:.01});return 1.1/s}
 };
 
-function playSeq(items){
+function playSeq(items,nowId){
  init();newBus();
+ const nw=document.getElementById(nowId||'now');
  const now=ctx.currentTime;let t=now+.12;
  items.forEach(it=>{
   const d=SYN[it.u](t,it.k||1,speed);
   const on=(t-now)*1000,off=on+d*1000;
-  const el=it.id?document.getElementById(it.id):null;
-  timers.push(setTimeout(()=>{if(el)el.classList.add('on');$('#now').textContent='正在播放：'+(it.lbl?it.lbl+'・':'')+UN[it.u].n},on));
-  timers.push(setTimeout(()=>{if(el)el.classList.remove('on')},off));
+  const els=(it.ids||[it.id]).filter(Boolean).map(i=>document.getElementById(i)).filter(Boolean);
+  timers.push(setTimeout(()=>{els.forEach(e=>e.classList.add('on'));nw.textContent=(it.pre||'正在播放：')+(it.lbl?it.lbl+'・':'')+UN[it.u].n},on));
+  timers.push(setTimeout(()=>{els.forEach(e=>e.classList.remove('on'))},off));
   t+=d+(it.g||.25)/speed;
  });
- timers.push(setTimeout(()=>{$('#now').textContent=''},(t-now)*1000));
+ timers.push(setTimeout(()=>{nw.textContent='播放結束'},(t-now)*1000));
 }
 
 /* unit buttons */
@@ -385,7 +397,7 @@ document.querySelector('.steps').addEventListener('click',e=>{
  const b=e.target.closest('[data-lv]');if(!b)return;
  const lv=b.dataset.lv;
  const it=lv==='unit'?songItems(SONG,'c',1,1,1):lv==='phrase'?songItems(SONG,'c',1,1,9):lv==='theme'?songItems(SONG,'c',1,9,9):songItems(SONG,'c',9,9,9);
- playSeq(it);
+ playSeq(it,'stNow');
 });
 
 /* rhyme */
@@ -401,12 +413,20 @@ $('#rh').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b
 
 /* evolution */
 const sl=$('#season');
-function drawEvo(){const s=SEASONS[sl.value-1];
- $('#blocks').innerHTML=s.s.map((tk,i)=>`<div class="blk${s.nw.includes(i)?' new':''}" style="--c:${TH[tk].c}">${TH[tk].n.replace('主題 ','')}</div>`).join('');
- $('#evoTxt').textContent=s.t}
-sl.addEventListener('input',drawEvo);drawEvo();
-$('#evoPlay').addEventListener('click',()=>{const s=SEASONS[sl.value-1];
- playSeq(s.s.flatMap(tk=>{const th=TH[tk];return th.ks.slice(0,2).flatMap((k,ri)=>th.ph.map((u,ui)=>({u,k,lbl:th.n,g:ui===th.ph.length-1?(ri===1?1.4:.7):.25})))}))});
+const one=(song,o)=>song.flatMap((tk,bi)=>{const ph=TH[tk].ph;return ph.map((u,ui)=>({u,lbl:TH[tk].n,pre:o.pre,ids:o.ids?[`e-${bi}-${ui}`,`b-${bi}`]:null,g:ui===ph.length-1?1:.25}))});
+function drawEvo(){const i=sl.value-1,s=SEASONS[i],p=SEASONS[i-1];
+ $('#blocks').innerHTML=s.s.map((tk,bi)=>{const th=TH[tk],st=s.st[bi];
+  return `<div class="blk" id="b-${bi}" style="--c:${th.c}"><b>${th.n}</b><div class="phs">${th.ph.map((u,ui)=>`<span class="chip${st==='chg'&&TH[p.s[bi]].ph[ui]!==u?' chg':''}" id="e-${bi}-${ui}" style="--c:${UN[u].c}">${UN[u].n}</span>`).join('')}</div>${st?`<span class="st st-${st}">${STN[st]}</span>`:''}</div>`}).join('');
+ $('#evoTxt').textContent=s.t;$('#evoCmp').disabled=i===0}
+sl.addEventListener('input',()=>{stop();drawEvo()});drawEvo();
+$('#evoPlay').addEventListener('click',()=>playSeq(one(SEASONS[sl.value-1].s,{ids:1}),'evoNow'));
+$('#evoCmp').addEventListener('click',()=>{const i=sl.value-1;if(!i)return;const s=SEASONS[i],p=SEASONS[i-1];
+ const idx=i===3?null:s.st.map((v,j)=>v==='chg'?j:-1).filter(j=>j>=0);
+ const pick=(song)=>idx?idx.map(j=>song[j]):song;
+ const old=one(pick(p.s),{pre:'上一年：'});old[old.length-1].g=1.8;
+ const cur=idx?one(s.s,{ids:1}).filter(x=>idx.includes(+x.ids[1].slice(2))):one(s.s,{ids:1});
+ cur.forEach(x=>x.pre='今年：');
+ playSeq(old.concat(cur),'evoNow')});
 
 /* controls */
 $('#spd').addEventListener('change',e=>{speed=+e.target.value;aud.playbackRate=speed});
