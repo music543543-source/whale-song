@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>鯨歌聲音實驗室</title>
-<meta name="claude:search" content="一個介紹座頭鯨鯨歌的互動教學網頁，適合高中生。可以點按六種合成的鯨聲單元、即時看到捲動的聲譜圖，並一步步播放單元、樂句、主題到整首歌的曲式結構，還有押韻與歌曲演變的示範。深海藍色調，也能載入真實鯨歌錄音來觀察聲譜圖。">
+<meta name="claude:search" content="一個介紹座頭鯨鯨歌的互動教學網頁，適合高中生。可以點按六種合成的鯨聲單元、即時看到捲動的聲譜圖，並一步步播放單元、樂句、主題到整首歌的曲式結構，還有押韻與歌曲演變的示範，最後是五個對應網站操作的鯨歌探究任務。深海藍色調，也能載入真實鯨歌錄音來觀察聲譜圖。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -55,7 +55,7 @@ select{min-height:44px;background:#0f3050;border:1px solid var(--line);border-ra
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 #now{font-weight:700;color:var(--sun);min-height:1.7em}
 </style>
-<header class="band hero">
+<header class="band hero" id="lab">
  <div class="wrap">
   <div class="top">
    <div>
@@ -136,7 +136,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 .chip.on{background:var(--c);color:#031021;transform:scale(1.12);font-weight:700}
 .keyrow{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
 </style>
-<section class="band s2">
+<section class="band s2" id="structure">
  <div class="wrap">
   <h2>一首鯨歌是怎麼組成的</h2>
   <p>鯨歌有四個層次，很像人類音樂的「動機 → 樂句 → 樂段 → 樂曲」。按下每一層的按鈕，下方時間軸會跟著亮起，看看每個聲音落在哪裡。注意同一個樂句每次重複時都有一點點不同，就像「主題與變奏」。</p>
@@ -159,7 +159,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--teal)}
 </style>
 <section class="band">
  <div class="wrap">
-  <h2>鯨歌也會「押韻」</h2>
+  <h2 id="rhyme">鯨歌也會「押韻」</h2>
   <p>研究者發現，在比較複雜的鯨歌裡，不同樂句常常用相同的聲音收尾，很像詩歌的韻腳。有一種假說認為，這可以幫助鯨魚記住很長的歌，就像我們用押韻來背詩一樣。比比看下面三個樂句：哪兩句「押韻」？</p>
   <div class="rh" id="rh"></div>
  </div>
@@ -176,7 +176,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--coral)}
 .blk.new{outline:3px solid #fff;outline-offset:-3px}
 #evoTxt{font-size:18px;font-weight:700;min-height:3.4em}
 </style>
-<section class="band s4">
+<section class="band s4" id="evolution">
  <div class="wrap">
   <h2>會流行、也會過時的歌</h2>
   <div class="evo">
@@ -227,7 +227,7 @@ audio{width:100%;margin-top:6px}
 .links li{background:var(--band);border-radius:12px;padding:12px 14px}
 .links span{display:block;font-size:14px;color:var(--mute)}
 </style>
-<section class="band s6">
+<section class="band s6" id="real">
  <div class="wrap">
   <h2>換你聽真正的鯨歌</h2>
   <div class="real">
@@ -250,20 +250,26 @@ audio{width:100%;margin-top:6px}
 </section>
 
 <style>
-.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;counter-reset:q;margin-top:16px}
-.qs p{margin:0;background:var(--band);border-radius:14px;padding:16px 16px 16px 52px;position:relative;max-width:none}
-.qs p::before{counter-increment:q;content:counter(q);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#031021;font-weight:900;display:grid;place-items:center}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.task{background:var(--band);border-radius:14px;padding:18px;display:flex;flex-direction:column}
+.task p{margin:0 0 12px;flex:1}
+.go{display:flex;flex-wrap:wrap;gap:8px}
+.go a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:10px;background:#0f3050;border:1px solid var(--line);text-decoration:none;font-size:14.5px;font-weight:700}
+.go a::before{content:"↑ ";color:var(--teal)}
+.note{background:#ffd16618;border-left:5px solid var(--sun);padding:10px 14px;border-radius:8px;max-width:none;font-size:15.5px}
 footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 </style>
-<section class="band">
+<section class="band" id="tasks">
  <div class="wrap">
-  <h2>課堂討論</h2>
-  <div class="qs">
-   <p>座頭鯨的歌沒有固定音階，大量使用滑音。這樣還算「音樂」嗎？你對音樂的定義是什麼？</p>
-   <p>鯨歌和你喜歡的流行歌，在「重複」與「變化」的手法上有哪些相同、哪些不同？</p>
-   <p>如果你是科學家，要做什麼觀察或實驗，才能證明鯨歌是唱給雌鯨聽的？</p>
-   <p>新歌在鯨群中傳播，和流行歌在人類社會中流行，有什麼相似之處？</p>
-   <p>船隻噪音的頻率和鯨歌重疊時，可能對鯨魚造成什麼影響？</p>
+  <h2>鯨歌探究任務</h2>
+  <p>請完成網站中的聲音實驗，與組員共同討論以下問題。每個任務旁邊的按鈕會帶你到對應的網站功能。</p>
+  <p class="note">提醒：任務 1～3 使用的示範聲音是合成的教學模擬音，用來幫助你理解聲音類型與結構，不是真實鯨歌的科學分析結果。想驗證你的發現，請到「換你聽真正的鯨歌」載入真實錄音。</p>
+  <div class="tasks">
+   <div class="task"><span class="tag t2">操作時思考</span><h3>1. 聲音分析</h3><p>運用旋律、節奏、速度、力度及音色等音樂元素，描述你聽到的鯨歌。</p><div class="go"><a href="#lab">聲音實驗室與聲譜圖</a><a href="#real">真實鯨歌錄音</a></div></div>
+   <div class="task"><span class="tag t2">操作時思考</span><h3>2. 結構分析</h3><p>操作鯨歌的四個結構層次，你發現鯨歌與人類音樂有哪些相似的組織方式？</p><div class="go"><a href="#structure">單元 → 樂句 → 主題 → 整首歌</a><a href="#rhyme">鯨歌也會押韻</a></div></div>
+   <div class="task"><span class="tag t2">操作時思考</span><h3>3. 歌曲演變</h3><p>操作不同年份的鯨歌，比較哪些聲音被保留、改變或取代。這與人類流行音樂的演變有什麼相似之處？</p><div class="go"><a href="#evolution">不同年份的鯨歌</a></div></div>
+   <div class="task"><span class="tag t1">全班討論</span><h3>4. 概念思辨</h3><p>根據剛才的聆聽與觀察，你認為鯨歌可以被稱為音樂嗎？請提出具體理由。</p></div>
+   <div class="task"><span class="tag t3">第二節課創作準備</span><h3>5. 創意轉化</h3><p>如果要以鯨歌為靈感創作音樂，你會選擇哪些聲音特徵或音樂手法？為什麼？</p></div>
   </div>
  </div>
 </section>
