@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>鯨歌聲音實驗室</title>
-<meta name="claude:search" content="一個介紹座頭鯨鯨歌的互動教學網頁，適合高中生。可以點按六種合成的鯨聲單元、即時看到捲動的聲譜圖，並一步步播放單元、樂句、主題到整首歌的曲式結構，還有押韻與歌曲演變的示範，最後是五個對應網站操作的鯨歌探究任務。深海藍色調，也能載入真實鯨歌錄音來觀察聲譜圖。">
+<meta name="claude:search" content="一個介紹座頭鯨鯨歌的互動教學網頁，適合高中生。可以點按六種合成的鯨聲單元、即時看到捲動的聲譜圖，並一步步播放單元、樂句、主題到整首歌的曲式結構，還有押韻與歌曲演變的示範，接著是對應網站操作的鯨歌探究任務、四位音樂家以鯨歌創作的案例，以及下一節課的創作討論。深海藍色調，也能載入真實鯨歌錄音來觀察聲譜圖。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -274,14 +274,81 @@ footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1p
 <section class="band" id="tasks">
  <div class="wrap">
   <h2>鯨歌探究任務</h2>
-  <p>請完成網站中的聲音實驗，與組員共同討論以下問題。每個任務旁邊的按鈕會帶你到對應的網站功能。</p>
+  <p>請完成網站中的聲音實驗，與組員共同討論以下問題。每個任務下方的按鈕會帶你到對應的網站功能。</p>
   <p class="note">提醒：任務 1～3 使用的示範聲音是合成的教學模擬音，用來幫助你理解聲音類型與結構，不是真實鯨歌的科學分析結果。想驗證你的發現，請到「換你聽真正的鯨歌」載入真實錄音。</p>
   <div class="tasks">
    <div class="task"><span class="tag t2">操作時思考</span><h3>1. 聲音分析</h3><p>運用旋律、節奏、速度、力度及音色等音樂元素，描述你聽到的鯨歌。</p><div class="go"><a href="#lab">聲音實驗室與聲譜圖</a><a href="#real">真實鯨歌錄音</a></div></div>
    <div class="task"><span class="tag t2">操作時思考</span><h3>2. 結構分析</h3><p>操作鯨歌的四個結構層次，你發現鯨歌與人類音樂有哪些相似的組織方式？</p><div class="go"><a href="#structure">單元 → 樂句 → 主題 → 整首歌</a><a href="#rhyme">鯨歌也會押韻</a></div></div>
    <div class="task"><span class="tag t2">操作時思考</span><h3>3. 歌曲演變</h3><p>操作不同年份的鯨歌，比較哪些聲音被保留、改變或取代。這與人類流行音樂的演變有什麼相似之處？</p><div class="go"><a href="#evolution">不同年份的鯨歌</a></div></div>
    <div class="task"><span class="tag t1">全班討論</span><h3>4. 概念思辨</h3><p>根據剛才的聆聽與觀察，你認為鯨歌可以被稱為音樂嗎？請提出具體理由。</p></div>
-   <div class="task"><span class="tag t3">第二節課創作準備</span><h3>5. 創意轉化</h3><p>如果要以鯨歌為靈感創作音樂，你會選擇哪些聲音特徵或音樂手法？為什麼？</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:20px}
+.work{background:var(--band);border-radius:16px;padding:20px;border-top:8px solid var(--c);display:flex;flex-direction:column}
+.mth{font-size:14px;font-weight:700;color:var(--c);margin-bottom:4px}
+.work h3{font-size:22px;margin-bottom:2px}
+.who{font-size:15px;color:var(--mute);margin:0 0 10px}
+.work>p{font-size:15.5px;flex:1}
+.focus{background:#ffffff10;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15.5px}
+.focus b{color:var(--c)}
+.focus.ask{border:2px dashed var(--c);background:transparent}
+.work .go a::before{content:"↗ "}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:28px}
+.spec div{background:var(--c);color:#031021;padding:12px;border-radius:10px}
+.spec b{display:block;font-size:17px}.spec span{font-size:14px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+@media(max-width:640px){.spec{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band s4" id="works">
+ <div class="wrap">
+  <h2>當鯨歌走進人類音樂</h2>
+  <p>從 1970 年代開始，作曲家與音樂家用不同的方式把鯨歌帶進自己的作品。以下四個案例代表四種創作方式，聆聽時請對照上面學到的鯨歌特徵。</p>
+  <div class="works">
+   <div class="work" style="--c:#3cc8d3"><span class="mth">1. 引用 Sampling｜讓鯨魚加入管弦樂團</span><h3>《And God Created Great Whales》</h3><p class="who">艾倫・霍夫漢尼斯 Alan Hovhaness，1970</p>
+    <p>作曲家把真實的座頭鯨錄音放進管弦樂作品，讓鯨聲像「獨唱者」一樣和樂團一起演出。1970 年由紐約愛樂首演，是最早使用鯨歌錄音的管弦樂作品之一。</p>
+    <p class="focus"><b>聆聽焦點：</b>真實鯨聲與管弦樂團的音色有什麼不同？</p>
+    <div class="go"><a href="https://delosmusic.com/?p=396">錄音資訊｜西雅圖交響樂團（Delos）</a></div></div>
+   <div class="work" style="--c:#b49cff"><span class="mth">2. 模仿 Imitation｜用樂器唱出鯨歌</span><h3>《Vox Balaenae》鯨之聲</h3><p class="who">喬治・克倫姆 George Crumb，1971</p>
+    <p>作曲家聽過座頭鯨的錄音後得到靈感，寫給長笛、大提琴與鋼琴三位戴面具的演奏者。他用一邊吹長笛一邊唱、大提琴泛音與滑音、直接撥弄鋼琴弦等特殊技巧，創造出像海洋生物的聲音。</p>
+    <p class="focus"><b>聆聽焦點：</b>哪些樂器的音色或演奏方式讓你聯想到鯨歌？</p>
+    <div class="go"><a href="https://wisemusicclassical.com/work/65263/Vox-Balaenae--George-Crumb">作品介紹｜Wise Music Classical</a></div></div>
+   <div class="work" style="--c:#ffd166"><span class="mth">3. 轉化 Transformation｜將鯨歌發展為旋律</span><h3>《Ocean Dream》</h3><p class="who">保羅・溫特 Paul Winter，1978</p>
+    <p>1978 年首次收錄於專輯《Common Ground》，1987 年再度收錄於《Whales Alive》。作品以 Frank Watlington 1964 年在百慕達外海錄製的座頭鯨歌聲作為旋律發展的基礎，透過高音薩克斯風等樂器，將自然界的聲音轉化為人類的音樂作品。官方作品資料甚至將座頭鯨與 Paul Winter 並列為作曲者。</p>
+    <p class="focus ask"><b>聆聽前想一想：</b>如果一首音樂的旋律來自鯨魚的歌聲，那麼鯨魚算不算是作曲家？</p>
+    <p class="focus"><b>聆聽焦點：</b>鯨歌如何成為人類音樂的旋律素材？</p>
+    <div class="go"><a href="https://paulwinter.bandcamp.com/track/ocean-dream-2">聆聽作品｜音樂家官方 Bandcamp</a><a href="https://paulwinter.com/whales-alive/">專輯介紹｜Whales Alive</a></div></div>
+   <div class="work" style="--c:#ff8b61"><span class="mth">4. 互動 Interaction｜與鯨魚即興合奏</span><h3>《Whale Music》</h3><p class="who">大衛・羅森伯格 David Rothenberg，專輯 2008／書 2023</p>
+    <p>音樂家在夏威夷茂宜島外海，透過水下麥克風聽著座頭鯨的歌聲，用單簧管即時回應，2008 年發行專輯《Whale Music》。他也把這些經歷寫成書《Whale Music: Thousand Mile Songs in a Sea of Sound》（2023），是 2008 年《Thousand Mile Song》的增訂版。</p>
+    <p class="focus"><b>聆聽焦點：</b>單簧管與鯨歌之間是否出現類似音樂對話的效果？</p>
+    <div class="go"><a href="https://news.harvard.edu/gazette/story/2018/11/composer-performs-with-birds-to-make-his-own-kind-of-music">聆聽片段｜Harvard Gazette</a><a href="https://www.allaboutjazz.com/whale-music-david-rothenberg-terra-nova-review-by-kurt-gottschalk">專輯介紹｜All About Jazz</a><a href="https://penguinrandomhouse.com/books/710601/whale-music-by-david-rothenberg-foreword-by-scott-mcvay">書籍介紹｜Whale Music</a></div></div>
+  </div>
+  <div class="spec">
+   <div style="--c:#3cc8d3"><b>引用</b><span>Hovhaness｜使用真實錄音</span></div>
+   <div style="--c:#b49cff"><b>模仿</b><span>Crumb｜以樂器重現聲音特徵</span></div>
+   <div style="--c:#ffd166"><b>轉化</b><span>Winter｜發展鯨歌的旋律素材</span></div>
+   <div style="--c:#ff8b61"><b>互動</b><span>Rothenberg｜與鯨歌即興演奏</span></div>
+  </div>
+  <p class="small" style="margin-top:10px">這四種是為了教學而整理的創作策略，彼此並非完全互斥。例如溫特的作品同時保留了真實鯨聲，也發展了旋律。外部連結會開啟其他網站，部分完整錄音需透過串流平台收聽。</p>
+ </div>
+</section>
+
+<style>
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.next div{background:var(--deep);border:2px solid var(--coral);border-radius:16px;padding:20px}
+.next p{font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:0}
+.els{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.els span{padding:4px 12px;border-radius:999px;background:#ff8b6126;color:var(--coral);font-weight:700;font-size:15px}
+</style>
+<section class="band" id="next">
+ <div class="wrap">
+  <h2>下一節課：成為鯨歌創作者</h2>
+  <p>請在三人小組內討論以下問題，作為下一節課撰寫 Suno Prompt 的前置活動。可以參考上面的四種創作方式。</p>
+  <div class="next">
+   <div><p>如果你是一位音樂創作者，你會如何將鯨歌融入自己的音樂作品？</p></div>
+   <div><p>你想保留鯨歌的哪些音樂特徵？</p><div class="els"><span>旋律</span><span>節奏</span><span>速度</span><span>力度</span><span>音色</span></div></div>
   </div>
  </div>
 </section>
